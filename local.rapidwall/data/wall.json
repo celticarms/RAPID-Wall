@@ -1,0 +1,21 @@
+{
+  "table": "BUILDABLES",
+  "add": {
+    "local.rapidwall:wall": {
+      "name": "RAPID Wall",
+      "cost": 3,
+      "size": [3, 0.82],
+      "time": 3,
+      "hp": 140,
+      "armour": 4,
+      "nav": 2,
+      "cat": "defence",
+      "wall": true, "drag": true,
+      "hidden": true,
+      "noUpkeep": true,
+      "prop": "local.rapidwall:wall",
+      "info": "Folding steel. Crouch close behind a panel for low cover. Both sides can use it."
+    }
+  }
+}
+

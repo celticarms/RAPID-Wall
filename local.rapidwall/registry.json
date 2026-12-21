@@ -1,0 +1,11 @@
+[
+  {
+    "id": "local.rapidwall:wall",
+    "name": "RAPID Wall",
+    "description": "An orbital stake with two pairs of hinged armour plates.",
+    "bbox": [3, 1.2, 0.82],
+    "worlds": ["units-friendly"],
+    "source": "module",
+    "placeholder": false
+  }
+]

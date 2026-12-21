@@ -1,0 +1,17 @@
+{
+  "id": "local.rapidwall",
+  "name": "RAPID Wall · Orbital Cover",
+  "version": "0.1.0",
+  "api": 2,
+  "requires": {
+    "api": 2,
+    "caps": [
+      "table:BUILDABLES", "api:getTable", "api:registerSystem",
+      "api:registerOrder", "api:registerCampaignField", "api:registerRecipe",
+      "hook:update", "hook:hud", "hook:siteLoaded", "hook:aboard", "hook:campaignLoaded"
+    ]
+  },
+  "script": "main.js",
+  "preview": "preview.jpg",
+  "description": "Drop folding steel barricades from orbit. Open Orbital (default K), choose RAPID Wall, then drag across open ground and release. Right-click or Esc cancels. Up to six 3 m panels, 3 ship supply each. Move infantry close behind the wall to use its low cover.\n\nSingle-player. Enable Run code and Reload mods. Uses internal tactical controls and placement on Steam build 27554675. Keep a separate save. Inspired by Unit_B5."
+}
