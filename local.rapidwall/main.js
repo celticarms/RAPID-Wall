@@ -5,7 +5,7 @@ import {planner} from './planner.js'
 export default async function setup(api) {
   const id = api.id+':wall'
   const def = api.getTable('BUILDABLES')?.[id]
-  if (def?.nav!==2 || !def.wall || def.cost!==COST) throw Error('Missing RAPID Wall definition')
+  if (def?.nav!==2 || !def.wall || def.cost!==COST || def.prop!==id) throw Error('Missing RAPID Wall definition')
   const {rod,warm} = await kit(api,id)
   const ready = api.registerCampaignField('readyAt',()=>0)
   let game,flight

@@ -40,9 +40,24 @@ function unpack(T) {
   return {parts,groups}
 }
 
+// The desktop game preloads both modules before running mods. Use its own
+// asset URLs so a changed build hash doesn't leave the wall without a model.
+function gameModule(name) {
+  const base = new URL('./assets/',document.baseURI).href
+  for (const link of document.getElementsByTagName('link')) {
+    if (link.rel!=='modulepreload' || !link.href.startsWith(base)) continue
+    const file = link.href.slice(base.length)
+    if (file.startsWith(name+'-') && /^[\w-]+\.js$/.test(file)) return import(link.href)
+  }
+  throw Error('Missing Dropnauts '+name+' module')
+}
+
 export async function kit(api, id) {
-  // Private renderer exports from desktop 27554675.
-  const T = await import(new URL('./assets/three-DNGhLaq4.js',document.baseURI).href)
+  const [T,boot] = await Promise.all([gameModule('three'),gameModule('boot')])
+  // The private forge module has a stable named member. Its short export
+  // alias and the BUILDABLES module's alias change across Steam patches.
+  const forge = Object.values(boot).find(v=>typeof v?.buildProp==='function' && v.Prop)
+  if (!forge) throw Error('Unsupported Dropnauts prop builder')
   if (!new T.J().isGroup || !new T.e().isBufferGeometry) throw Error('Unsupported renderer')
   const {parts,groups} = unpack(T)
   api.registerRecipe(id, {build(P) {
@@ -57,11 +72,8 @@ export async function kit(api, id) {
   }})
   // A script recipe cannot be sent to the game's background prop worker.
   // Build once on the main thread and recheck after cache evictions.
-  const boot = await import(new URL('./assets/boot-Bz8EROwG.js',document.baseURI).href)
   function warm() {
-    if (boot.a15?.BUILDABLES?.[id]?.prop !== id || typeof boot.d!=='function')
-      throw Error('Unsupported desktop prop builder')
-    const model = boot.d(id)
+    const model = forge.buildProp(id)
     if (model?.geometry?.attributes?.position?.count !== 3600)
       throw Error('RAPID Wall mesh did not load')
   }

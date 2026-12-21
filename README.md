@@ -8,6 +8,8 @@ A single-player mod for **Dropnauts** by [celticarms](https://github.com/celtica
 
 When the ground between your squad and an enemy camp offers no cover, call some down. Drag a line across the battlefield and watch steel stakes unfold into low cover. Both sides can use it, so watch your flanks.
 
+**Updating from v0.1.0?** Allow **Run code** again and select **Reload mods** before opening your save. Version 0.1.1 restores the model and Orbital action after the Nuclear Energy and Patches update.
+
 ## Get started
 
 1. Subscribe on Steam or extract the release ZIP into the folder opened by **Mods → Open mods folder**. A manual copy takes priority over Steam.
@@ -25,7 +27,7 @@ A single click drops one section. A full line spans 18 metres and costs 18 ship 
 
 ## Compatibility
 
-Tested on Windows with Steam build **27554675** (6e445fc1). The mod uses internal planner, rendering and construction methods that may change after game updates. The drop action is disabled in co-op and visits.
+Tested on Windows with Steam build **27560714** (0f1964a3). The mod uses internal planner, rendering and construction methods that may change after game updates. The drop action is disabled in co-op and visits.
 
 Keep a separate save. Let the stakes finish unfolding before saving or leaving. Completed sections persist on sites that store FOB structures. Stakes still in flight do not resume on load.
 
