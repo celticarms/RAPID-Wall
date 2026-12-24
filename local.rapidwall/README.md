@@ -19,10 +19,10 @@ Copy the **local.rapidwall** folder into the folder opened by **Mods → Open mo
 
 Use a separate save. The game saves deployed panels with its normal FOB structures on persistent sites. Mission sites follow the game's own cleanup rules. Finish the drop before saving or leaving the site. In-flight stakes are temporary and do not resume on load. Removing the mod uses Dropnauts' normal missing-building handling. Reauthorize the script after updates to keep the model and planner available.
 
-Version 0.1.1 restores the model and orbital action on Steam build 27560714 (0f1964a3). The mod now finds the game's loaded renderer and prop builder at startup. Existing wall IDs and the reload timer are unchanged. After updating, allow **Run code** again and select **Reload mods** before opening a save.
+Version 0.1.2 supports Clear Light 0.34.1 in either load order on Steam build 27638004. Existing wall IDs and the reload timer are unchanged. After updating, allow **Run code** again and select **Reload mods** before opening a save.
 
 Targeting uses the internal tactical planner, site navigation, renderer and FOB construction methods. Updates can change them. The orbital action is disabled in active co-op sessions and visits. The gameplay mod must still match across players. It does not change galaxy generation, weapon stats or orbital raid settings.
 
 ## Model
 
-The deployed prop and the six moving parts share the same 1,200 triangles per section from Blender. The game packs the deployed mesh into one prop. The Blender preview shows three deployment stages. Ground, lighting, particles and title are presentation elements.
+The deployed prop and the six moving parts share the same 1,200-triangle Blender model. The game packs the deployed mesh into one prop. Graphics mods such as Clear Light can add triangles to that prop without changing the wall's footprint or cover. The Blender preview shows three deployment stages. Ground, lighting, particles and title are presentation elements.

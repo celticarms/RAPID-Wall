@@ -12,6 +12,8 @@ function unpack(T) {
   const parts = {}
   for (const [name,[vertices,indices]] of Object.entries(wall.parts)) {
     const v = bytes(vertices), ix = bytes(indices)
+    if (!v.byteLength || v.byteLength%10 || !ix.byteLength || ix.byteLength%6)
+      throw Error('Invalid RAPID Wall part: '+name)
     const geo = new T.e(), pos = [], norm = [], tint = [], faces = []
     for (let i=0; i<v.byteLength; i+=10) {
       for (let j=0; j<3; j++) {
@@ -23,6 +25,7 @@ function unpack(T) {
     }
     for (let i=0; i<ix.byteLength; i+=2) {
       const k = ix.getUint16(i,true)
+      if (k*10>=v.byteLength) throw Error('Invalid RAPID Wall index: '+name)
       const group = groups[v.getUint8(k*10+9)]
       faces.push(k)
       const j = k*3
@@ -37,7 +40,38 @@ function unpack(T) {
     geo.name = 'RAPID Wall / '+name
     parts[name] = geo
   }
+  // The source export has six articulated parts and 1,200 triangles.
+  if (!['spine','piston','L1','L2','R1','R2'].every(name=>parts[name]) ||
+      groups.reduce((sum,g)=>sum+g.pos.length,0)!==1200*3*3)
+    throw Error('Incomplete RAPID Wall Blender model')
   return {parts,groups}
+}
+
+// Static mesh refiners can split or weld triangles after the recipe runs.
+// Validate what the GPU will draw, including the referenced bounds in metres.
+export function validWallMesh(geometry) {
+  const attrs = geometry?.attributes
+  const p = attrs?.position, index = geometry?.index
+  if (p?.itemSize!==3 || !Number.isInteger(p.count) || p.count<3 ||
+      attrs.normal?.itemSize!==3 || attrs.uv?.itemSize!==2) return false
+  for (const attr of Object.values(attrs)) {
+    if (attr?.count!==p.count) return false
+  }
+  const count = index ? index.count : p.count
+  if (!Number.isInteger(count) || count<3 || count%3 || (index && index.itemSize!==1)) return false
+  const low=[Infinity,Infinity,Infinity], high=[-Infinity,-Infinity,-Infinity]
+  for (let i=0; i<count; i++) {
+    const k=index ? index.getX(i) : i
+    if (!Number.isInteger(k) || k<0 || k>=p.count) return false
+    const xyz=[p.getX(k),p.getY(k),p.getZ(k)]
+    for (let d=0; d<3; d++) {
+      if (!Number.isFinite(xyz[d])) return false
+      low[d]=Math.min(low[d],xyz[d])
+      high[d]=Math.max(high[d],xyz[d])
+    }
+  }
+  const expected=[-1.5,0,-.4105,1.5,1.2,.4105]
+  return [...low,...high].every((v,i)=>Math.abs(v-expected[i])<.01)
 }
 
 // The desktop game preloads both modules before running mods. Use its own
@@ -72,10 +106,14 @@ export async function kit(api, id) {
   }})
   // A script recipe cannot be sent to the game's background prop worker.
   // Build once on the main thread and recheck after cache evictions.
+  const checked = new WeakMap()
   function warm() {
-    const model = forge.buildProp(id)
-    if (model?.geometry?.attributes?.position?.count !== 3600)
-      throw Error('RAPID Wall mesh did not load')
+    const model = forge.buildProp(id), geo = model?.geometry
+    if (!geo || model.placeholder) throw Error('RAPID Wall mesh did not load')
+    const prev = checked.get(geo)
+    if (prev && prev.position===geo.attributes.position && prev.index===geo.index) return
+    if (!validWallMesh(geo)) throw Error('Invalid RAPID Wall geometry')
+    checked.set(geo,{position:geo.attributes.position,index:geo.index})
   }
   warm()
   const paint = new T.t({vertexColors:true})
