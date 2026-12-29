@@ -59,10 +59,22 @@ export function planner(key,send,busy) {
     aim.controller.abort()
     aim = null
   }
+  // The planner rebuilds its weapon drawer when folded or switched to Air.
+  // Keep the custom drag tool out of the game's fixed-target mission queue.
+  function orbitalGrid() {
+    const panel = cas()
+    if (!panel?.P?.open || panel.weaponOpen===false || typeof panel.toggle!=='function') return null
+    const section = panel.secs?.weapon
+    if (section) {
+      if (section.hidden || !section.querySelector('[data-c="fam:orb"].is-active')) return null
+      return section.querySelector('.cas-weapons')
+    }
+    return document.querySelector('#casPanel [data-c="weapon:supply"]')?.parentElement
+  }
   function arm(g) {
+    if (!g.active || aim || !card || card.parentElement!==orbitalGrid()) return
     const why = busy() || available(g,key)
     if (why) return g.alert(why,'info',3)
-    if (!g.active || !cas()?.P?.open) return
     cas().toggle(g,false)
     g.fob.cancelPlacing?.()
     const canvas = g.pr.canvas
@@ -106,9 +118,12 @@ export function planner(key,send,busy) {
     })
   }
   function sync(g) {
-    if (!cas()?.P?.open) return
-    const grid = document.querySelector('#casPanel [data-c="weapon:supply"]')?.parentElement
-    if (!grid) return
+    const grid = orbitalGrid()
+    if (!grid) {
+      card?.remove()
+      card=null
+      return
+    }
     if (!card || card.parentElement!==grid) {
       card?.remove()
       card=document.createElement('button')
@@ -116,7 +131,7 @@ export function planner(key,send,busy) {
       card.className='cas-wcard'
       card.dataset.rapidwall='drop'
       card.innerHTML=icon+'<b>RAPID Wall</b>'
-      card.addEventListener('click',e=>{stop(e);arm(g)})
+      card.addEventListener('click',e=>{stop(e);if (card?.parentElement===grid) arm(g)})
       grid.appendChild(card)
     }
     const reason = busy() || available(g,key)

@@ -4,7 +4,7 @@ A single-player Dropnauts mod inspired by Unit_B5's suggestion for folding infan
 
 ## Deploy a line
 
-1. In a tactical battle with your megaship in orbit overhead, open **Orbital** (default **K**) and choose **RAPID Wall**.
+1. In a tactical battle with your megaship in orbit overhead, open **Orbital** (default **K**) and choose **RAPID Wall**. If the weapon list is folded, expand it and select the **Orbital** tab.
 2. Hold the left mouse button and drag along the ground. A click alone drops one section. The preview shows cost. Turquoise sections are clear. Red crosses indicate gaps.
 3. Release to launch, or cancel with **Esc** or right-click. If paused, resume to see the stakes fall and unfold.
 4. Move infantry within about a metre of the panels, on the side away from incoming fire. Crouch for better protection. Enemies can use the other side.
@@ -19,7 +19,7 @@ Copy the **local.rapidwall** folder into the folder opened by **Mods → Open mo
 
 Use a separate save. The game saves deployed panels with its normal FOB structures on persistent sites. Mission sites follow the game's own cleanup rules. Finish the drop before saving or leaving the site. In-flight stakes are temporary and do not resume on load. Removing the mod uses Dropnauts' normal missing-building handling. Reauthorize the script after updates to keep the model and planner available.
 
-Version 0.1.2 supports Clear Light 0.34.1 in either load order on Steam build 27638004. Existing wall IDs and the reload timer are unchanged. After updating, allow **Run code** again and select **Reload mods** before opening a save.
+Version 0.1.3 restores the wall model on Steam build 27744807 and follows the redesigned weapon drawer when you fold it or switch tabs. Existing wall IDs and the reload timer are unchanged. After updating, allow **Run code** again and select **Reload mods** before opening a save.
 
 Targeting uses the internal tactical planner, site navigation, renderer and FOB construction methods. Updates can change them. The orbital action is disabled in active co-op sessions and visits. The gameplay mod must still match across players. It does not change galaxy generation, weapon stats or orbital raid settings.
 

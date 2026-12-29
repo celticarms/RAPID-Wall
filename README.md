@@ -8,7 +8,7 @@ A single-player mod for **Dropnauts** by [celticarms](https://github.com/celtica
 
 When the ground between your squad and an enemy camp offers no cover, call some down. Drag a line across the battlefield and watch steel stakes unfold into low cover. Both sides can use it, so watch your flanks.
 
-**Updating RAPID Wall?** Allow **Run code** again and select **Reload mods** before opening your save. Version 0.1.2 fixes a startup failure with Clear Light and supports both load orders.
+**Updating RAPID Wall?** Allow **Run code** again and select **Reload mods** before opening your save. Version 0.1.3 restores the wall model on Steam build 27744807 and keeps the RAPID Wall card on the Orbital tab when you fold the weapon drawer or switch tabs.
 
 ## Get started
 
@@ -27,7 +27,7 @@ A single click drops one section. A full line spans 18 metres and costs 18 ship 
 
 ## Compatibility
 
-Tested on Windows with Steam build **27638004** (e36e86e9). The mod uses internal planner, rendering and construction methods that may change after game updates. The drop action is disabled in co-op and visits.
+Tested on Windows with Steam build **27744807** (9efecc7e). The mod uses internal planner, rendering and construction methods that may change after game updates. The drop action is disabled in co-op and visits.
 
 Keep a separate save. Let the stakes finish unfolding before saving or leaving. Completed sections persist on sites that store FOB structures. Stakes still in flight do not resume on load.
 

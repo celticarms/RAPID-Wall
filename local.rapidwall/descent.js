@@ -7,14 +7,14 @@ const clamp = t => Math.max(0, Math.min(1,t))
 // The flight rig and the forged static prop share Blender's triangles.
 // Position in tenths of a millimetre, signed normals and one paint index.
 function unpack(T) {
-  const colors = Object.values(wall.palette).map(hex => new T.C(hex))
+  const colors = Object.values(wall.palette).map(hex => new T.Color(hex))
   const groups = colors.map(() => ({pos:[], norm:[], uv:[]}))
   const parts = {}
   for (const [name,[vertices,indices]] of Object.entries(wall.parts)) {
     const v = bytes(vertices), ix = bytes(indices)
     if (!v.byteLength || v.byteLength%10 || !ix.byteLength || ix.byteLength%6)
       throw Error('Invalid RAPID Wall part: '+name)
-    const geo = new T.e(), pos = [], norm = [], tint = [], faces = []
+    const geo = new T.BufferGeometry(), pos = [], norm = [], tint = [], faces = []
     for (let i=0; i<v.byteLength; i+=10) {
       for (let j=0; j<3; j++) {
         pos.push(v.getInt16(i+2*j,true)/10000)
@@ -33,9 +33,9 @@ function unpack(T) {
       group.norm.push(norm[j],norm[j+1],norm[j+2])
       group.uv.push(pos[j]+pos[j+2]*.31,pos[j+1]+pos[j+2]*.67)
     }
-    geo.setAttribute('position',new T.F(pos,3))
-    geo.setAttribute('normal',new T.F(norm,3))
-    geo.setAttribute('color',new T.F(tint,3))
+    geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+    geo.setAttribute('normal',new T.Float32BufferAttribute(norm,3))
+    geo.setAttribute('color',new T.Float32BufferAttribute(tint,3))
     geo.setIndex(faces)
     geo.name = 'RAPID Wall / '+name
     parts[name] = geo
@@ -86,20 +86,31 @@ function gameModule(name) {
   throw Error('Missing Dropnauts '+name+' module')
 }
 
+// Resolve the game's own Three.js namespace. Short exports changed in
+// Steam 27744807, but these public class names are also used by the game.
+function renderer(bundle) {
+  const T = Object.values(bundle).find(v=>v?.Group && v.Mesh && v.BufferGeometry)
+  const needed = ['Color','BoxGeometry','Float32BufferAttribute','MeshLambertMaterial','MeshBasicMaterial']
+  if (!T || !needed.every(name=>typeof T[name]==='function') || !T.Group.prototype?.add ||
+      !T.Mesh.prototype?.updateMorphTargets || !T.BufferGeometry.prototype?.setAttribute)
+    throw Error('Unsupported Dropnauts renderer')
+  return T
+}
+
 export async function kit(api, id) {
-  const [T,boot] = await Promise.all([gameModule('three'),gameModule('boot')])
+  const [bundle,boot] = await Promise.all([gameModule('three'),gameModule('boot')])
+  const T = renderer(bundle)
   // The private forge module has a stable named member. Its short export
   // alias and the BUILDABLES module's alias change across Steam patches.
   const forge = Object.values(boot).find(v=>typeof v?.buildProp==='function' && v.Prop)
   if (!forge) throw Error('Unsupported Dropnauts prop builder')
-  if (!new T.J().isGroup || !new T.e().isBufferGeometry) throw Error('Unsupported renderer')
   const {parts,groups} = unpack(T)
   api.registerRecipe(id, {build(P) {
     Object.entries(wall.palette).forEach(([name,hex],i) => {
-      const {pos,norm,uv} = groups[i], geo = new T.e()
-      geo.setAttribute('position',new T.F(pos,3))
-      geo.setAttribute('normal',new T.F(norm,3))
-      geo.setAttribute('uv',new T.F(uv,2))
+      const {pos,norm,uv} = groups[i], geo = new T.BufferGeometry()
+      geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+      geo.setAttribute('normal',new T.Float32BufferAttribute(norm,3))
+      geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
       const tile = P.tile(name, painter => painter.fill(hex), {mat:'painted'})
       P.add(tile,geo,{uvWhole:true})
     })
@@ -116,21 +127,21 @@ export async function kit(api, id) {
     checked.set(geo,{position:geo.attributes.position,index:geo.index})
   }
   warm()
-  const paint = new T.t({vertexColors:true})
-  const hot = new T.w({color:0xffefac}), glow = new T.w({color:0xff8d26,transparent:true,opacity:.54,depthWrite:false})
-  const core = new T.B(.16,1.42,.16), plume = new T.B(.23,4.82,.23)
+  const paint = new T.MeshLambertMaterial({vertexColors:true})
+  const hot = new T.MeshBasicMaterial({color:0xffefac}), glow = new T.MeshBasicMaterial({color:0xff8d26,transparent:true,opacity:.54,depthWrite:false})
+  const core = new T.BoxGeometry(.16,1.42,.16), plume = new T.BoxGeometry(.23,4.82,.23)
   function rod(g,p) {
-    const root = new T.J(), joints = {}
+    const root = new T.Group(), joints = {}
     root.name = 'local.rapidwall:stake'
     root.rotation.y = p.yaw
     const y = g.groundY(p.x,p.z)
     root.position.set(p.x,y,p.z)
     for (const [part,geo] of Object.entries(parts)) {
-      const mesh = joints[part] = new T.v(geo,paint)
+      const mesh = joints[part] = new T.Mesh(geo,paint)
       mesh.castShadow = mesh.receiveShadow = true
       root.add(mesh)
     }
-    const flame = new T.v(core,hot), trail = new T.v(plume,glow)
+    const flame = new T.Mesh(core,hot), trail = new T.Mesh(plume,glow)
     flame.position.y = 2.95
     trail.position.y = 4.65
     root.add(flame,trail)
